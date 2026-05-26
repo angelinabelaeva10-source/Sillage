@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИ — Поиск по ощущениям</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F5F0EB;
+            --text: #1A1A1A;
+            --text-secondary: #666666;
+            --accent: #C4A882;
+            --accent-light: #E8DDD0;
+            --white: #FFFFFF;
+            --border: #D9D0C5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(245, 240, 235, 0.9);
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: navSlideIn 0.8s ease 0.2s forwards;
+        }
+
+        .nav.scrolled {
+            padding: 16px 48px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+
+        @keyframes navSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.03;
+            background-image: 
+                radial-gradient(circle at 20% 50%, var(--accent) 1px, transparent 1px),
+                radial-gradient(circle at 80% 50%, var(--accent) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: patternFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes patternFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.02); }
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 1s ease 0.5s forwards;
+        }
+
+        .hero-title .line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero-title .line span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100%);
+            animation: lineReveal 0.8s ease forwards;
+        }
+
+        .hero-title .line:nth-child(1) span { animation-delay: 0.6s; }
+        .hero-title .line:nth-child(2) span { animation-delay: 0.8s; }
+        .hero-title .line:nth-child(3) span { animation-delay: 1.0s; }
+
+        @keyframes lineReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin-bottom: 48px;
+            opacity: 0;
+            animation: fadeUp 1s ease 1.2s forwards;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 32px;
+            background: var(--text);
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            transition: all 0.4s ease;
+            opacity: 0;
+            animation: fadeUp 1s ease 1.4s forwards;
+            cursor: pointer;
+            border: none;
+        }
+
+        .hero-cta:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(196, 168, 130, 0.3);
+        }
+
+        .hero-cta svg {
+            transition: transform 0.3s;
+        }
+
+        .hero-cta:hover svg {
+            transform: translateX(4px);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Symbol Section */
+        .symbol-section {
+            padding: 100px 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .symbol-container {
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+
+        .symbol-container:hover {
+            transform: scale(1.05);
+        }
+
+        .symbol-ring {
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: symbolPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes symbolPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(196, 168, 130, 0.4); }
+            50% { box-shadow: 0 0 0 30px rgba(196, 168, 130, 0); }
+        }
+
+        .symbol-inner {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            font-weight: 400;
+            color: var(--accent);
+            animation: symbolRotate 20s linear infinite;
+        }
+
+        @keyframes symbolRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .symbol-text {
+            margin-top: 32px;
+            font-size: 18px;
+            color: var(--text-secondary);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .symbol-text.visible {
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        /* Features Grid */
+        .features {
+            padding: 80px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .feature-card.visible {
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .feature-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* Gallery Section */
+        .gallery {
+            padding: 100px 24px;
+            overflow: hidden;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .gallery-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 4vw, 48px);
+            margin-bottom: 16px;
+        }
+
+        .gallery-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .gallery-scroll {
+            display: flex;
+            gap: 24px;
+            animation: galleryScroll 30s linear infinite;
+            width: max-content;
+        }
+
+        .gallery-scroll:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes galleryScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .gallery-item {
+            flex-shrink: 0;
+            width: 280px;
+            height: 380px;
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item-img {
+            width: 100%;
+            height: 65%;
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-item-img::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .gallery-item-info {
+            padding: 20px;
+        }
+
+        .gallery-item-author {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .gallery-item-stats {
+            display: flex;
+            gap: 16px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .gallery-item-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Audience Section */
+        .audience {
+            padding: 100px 24px;
+            background: var(--white);
+        }
+
+        .audience-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .audience h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 4vw, 42px);
+            margin-bottom: 60px;
+        }
+
+        .audience-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .audience-item {
+            padding: 32px 24px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .audience-item.visible {
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .audience-item:hover {
+            border-color: var(--accent);
+            background: var(--bg);
+            transform: translateY(-4px);
+        }
+
+        .audience-item-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .audience-item-title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Quote Section */
+        .quote {
+            padding: 120px 24px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(24px, 3vw, 36px);
+            font-style: italic;
+            line-height: 1.5;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .quote-text.visible {
+            animation: quoteIn 1s ease forwards;
+        }
+
+        @keyframes quoteIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .quote-word {
+            display: inline;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .quote-word.visible {
+            opacity: 1;
+        }
+
+        .quote-author {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 100px 24px;
+            background: var(--text);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .cta-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cta h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(24px, 3vw, 36px);
+            margin-bottom: 16px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .cta h2.visible {
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        .cta p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 40px;
+            font-size: 16px;
+            opacity: 0;
+        }
+
+        .cta p.visible {
+            animation: fadeUp 0.8s ease 0.2s forwards;
+        }
+
+        .cta-form {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+        }
+
+        .cta-form.visible {
+            animation: fadeUp 0.8s ease 0.4s forwards;
+        }
+
+        .cta-input {
+            padding: 16px 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            border-radius: 50px;
+            font-size: 15px;
+            min-width: 280px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .cta-input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .cta-input:focus {
+            border-color: var(--accent);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .cta-button {
+            padding: 16px 32px;
+            background: var(--accent);
+            color: var(--text);
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .cta-button:hover {
+            background: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 24px;
+            text-align: center;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .footer-copy {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particleFloat linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .nav {
+                padding: 16px 24px;
+            }
+            .nav-links {
+                gap: 16px;
+            }
+            .nav-links a {
+                font-size: 12px;
+            }
+            .hero {
+                padding: 100px 24px 60px;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .gallery-item {
+                width: 240px;
+                height: 320px;
+            }
+            .cta-form {
+                flex-direction: column;
+                align-items: center;
+            }
+            .cta-input {
+                min-width: 100%;
+                max-width: 320px;
+            }
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Selection */
+        ::selection {
+            background: var(--accent);
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="logo">СИ</div>
+        <ul class="nav-links">
+            <li><a href="#hero">Главная</a></li>
+            <li><a href="#features">Проект</a></li>
+            <li><a href="#gallery">Подборка</a></li>
+            <li><a href="#audience">Для кого</a></li>
+            <li><a href="#cta">Контакты</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+        <div class="hero-bg-pattern"></div>
+        <h1 class="hero-title">
+            <span class="line"><span>Ищите по ощущениям,</span></span>
+            <span class="line"><span>а не по ключевым</span></span>
+            <span class="line"><span>словам</span></span>
+        </h1>
+        <p class="hero-subtitle">Нажмите на уникальный символ и найдите похожее ощущение</p>
+        <button class="hero-cta" onclick="scrollToSection('symbol')">
+            Начать поиск
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </section>
+
+    <!-- Symbol Section -->
+    <section class="symbol-section" id="symbol">
+        <div class="symbol-container" onclick="activateSymbol()">
+            <div class="symbol-ring">
+                <div class="symbol-inner" id="symbolText">СИ</div>
+            </div>
+        </div>
+        <p class="symbol-text" id="symbolText2">Только живые моменты</p>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3 class="feature-title">Поиск по ощущениям</h3>
+                <p class="feature-desc">Ваша подборка каждый день. Система изучает ваши ощущения и собирает персональную подборку контента.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✨</div>
+                <h3 class="feature-title">Живые моменты</h3>
+                <p class="feature-desc">Каждый день — новые чужие моменты. Сегодня кто-то поймал закат над полем, а завтра это станет вашим вдохновением.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3 class="feature-title">Вдохновение</h3>
+                <p class="feature-desc">Сохраняйте моменты, которые резонируют с вашими ощущениями. Создавайте коллекции и делитесь ими.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery" id="gallery">
+        <div class="gallery-header">
+            <h2>Ваша подборка</h2>
+            <p>Моменты, которые резонируют с вашими ощущениями</p>
+        </div>
+        <div class="gallery-scroll" id="galleryScroll">
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌅</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Мария Додонова</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 2.1K</span>
+                        <span>❤️ 89</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌊</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Ангелина Беляева</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 1.8K</span>
+                        <span>❤️ 67</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌿</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Александр Петров</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 3.2K</span>
+                        <span>❤️ 156</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌙</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Екатерина Смирнова</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 1.5K</span>
+                        <span>❤️ 45</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🔥</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Дмитрий Волков</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 4.1K</span>
+                        <span>❤️ 234</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">💫</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Ольга Новикова</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 2.7K</span>
+                        <span>❤️ 123</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Duplicate for infinite scroll -->
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌅</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Мария Додонова</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 2.1K</span>
+                        <span>❤️ 89</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌊</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Ангелина Беляева</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 1.8K</span>
+                        <span>❤️ 67</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌿</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Александр Петров</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 3.2K</span>
+                        <span>❤️ 156</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🌙</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Екатерина Смирнова</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 1.5K</span>
+                        <span>❤️ 45</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">🔥</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Дмитрий Волков</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 4.1K</span>
+                        <span>❤️ 234</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="gallery-item-img">💫</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-author">Ольга Новикова</div>
+                    <div class="gallery-item-stats">
+                        <span>👁 2.7K</span>
+                        <span>❤️ 123</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quote -->
+    <section class="quote" id="quote">
+        <p class="quote-text" id="quoteText">
+            Силлаб — след от духов, который остаётся в воздухе после того, как человек ушёл
+        </p>
+        <p class="quote-author">— Концепция платформы СИ</p>
+    </section>
+
+    <!-- Audience -->
+    <section class="audience" id="audience">
+        <div class="audience-content">
+            <h2>Для кого создана платформа</h2>
+            <div class="audience-grid">
+                <div class="audience-item">
+                    <div class="audience-item-icon">🎨</div>
+                    <div class="audience-item-title">Дизайнеры</div>
+                </div>
+                <div class="audience-item">
+                    <div class="audience-item-icon">👗</div>
+                    <div class="audience-item-title">Fashion-команды</div>
+                </div>
+                <div class="audience-item">
+                    <div class="audience-item-icon">🎬</div>
+                    <div class="audience-item-title">Арт-директора</div>
+                </div>
+                <div class="audience-item">
+                    <div class="audience-item-icon">🎥</div>
+                    <div class="audience-item-title">Режиссёры</div>
+                </div>
+                <div class="audience-item">
+                    <div class="audience-item-icon">📷</div>
+                    <div class="audience-item-title">Фотографы</div>
+                </div>
+                <div class="audience-item">
+                    <div class="audience-item-icon">📊</div>
+                    <div class="audience-item-title">Маркетологи</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="cta">
+        <div class="cta-content">
+            <h2 id="ctaTitle">Оставьте email</h2>
+            <p id="ctaDesc">И мы напишем, когда платформа будет доступна</p>
+            <form class="cta-form" id="ctaForm" onsubmit="handleSubmit(event)">
+                <input type="email" class="cta-input" placeholder="ваш@email.com" required>
+                <button type="submit" class="cta-button">Присоединиться</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-logo">СИ</div>
+        <p class="footer-copy">Все права защищены.</p>
+    </footer>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (15 + Math.random() * 20) + 's';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.width = (2 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Navigation scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll to section
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Symbol activation
+        function activateSymbol() {
+            const symbol = document.getElementById('symbolText');
+            symbol.style.animation = 'none';
+            setTimeout(() => {
+                symbol.style.animation = 'symbolRotate 5s linear infinite';
+            }, 10);
+
+            // Create ripple effect
+            const ring = document.querySelector('.symbol-ring');
+            ring.style.animation = 'none';
+            setTimeout(() => {
+                ring.style.animation = 'symbolPulse 1s ease-in-out 3';
+            }, 10);
+        }
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+
+                    // Special handling for quote text
+                    if (entry.target.id === 'quoteText') {
+                        animateQuote(entry.target);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements
+        document.querySelectorAll('.feature-card, .symbol-text, .audience-item, .quote-text, .cta h2, .cta p, .cta-form').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Quote word-by-word animation
+        function animateQuote(element) {
+            const text = element.textContent;
+            element.innerHTML = '';
+            const words = text.split(' ');
+            words.forEach((word, i) => {
+                const span = document.createElement('span');
+                span.className = 'quote-word';
+                span.textContent = word + ' ';
+                element.appendChild(span);
+                setTimeout(() => {
+                    span.classList.add('visible');
+                }, i * 100);
+            });
+        }
+
+        // Form submission
+        function handleSubmit(e) {
+            e.preventDefault();
+            const form = document.getElementById('ctaForm');
+            const button = form.querySelector('.cta-button');
+            const originalText = button.textContent;
+
+            button.textContent = '✓ Отправлено!';
+            button.style.background = '#4CAF50';
+            button.style.color = 'white';
+
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.background = '';
+                button.style.color = '';
+                form.reset();
+            }, 3000);
+        }
+
+        // Parallax effect for hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
+        });
+
+        // Gallery hover pause
+        const galleryScroll = document.getElementById('galleryScroll');
+        galleryScroll.addEventListener('mouseenter', () => {
+            galleryScroll.style.animationPlayState = 'paused';
+        });
+        galleryScroll.addEventListener('mouseleave', () => {
+            galleryScroll.style.animationPlayState = 'running';
+        });
+
+        // Stagger animation for feature cards
+        document.querySelectorAll('.feature-card').forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.15}s`;
+        });
+
+        // Stagger animation for audience items
+        document.querySelectorAll('.audience-item').forEach((item, index) => {
+            item.style.animationDelay = `${index * 0.1}s`;
+        });
+    </script>
+</body>
+</html>
